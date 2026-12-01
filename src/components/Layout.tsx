@@ -102,7 +102,7 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} {profile.name}. Built with React, TypeScript & hand-written CSS.
+            © {new Date().getFullYear()} {profile.name}. Built with React, TypeScript & CSS.
           </span>
           <span>
             Press <kbd>Ctrl K</kbd> to navigate anywhere
