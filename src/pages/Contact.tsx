@@ -16,7 +16,7 @@ function validate(f: Form): Errors {
   const e: Errors = {};
   if (f.name.trim().length < 2) e.name = 'Please enter your name.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) e.email = 'Please enter a valid email address.';
-  if (f.message.trim().length < 20) e.message = 'Tell me a little more (at least 20 characters).';
+  if (!f.message.trim()) e.message = 'Please enter a message.';
   return e;
 }
 
