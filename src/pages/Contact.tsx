@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Code, Mail, Pin } from '../components/Icons';
+import { ArrowUpRight, Briefcase, Check, Code, Mail, Pin } from '../components/Icons';
 import Reveal from '../components/Reveal';
 import { profile } from '../data/profile';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -29,10 +29,14 @@ function loadDraft(): Form {
   }
 }
 
-/** Validated form that hands the message to the visitor's mail app - no backend needed. */
+type Status = { state: 'idle' } | { state: 'sending' } | { state: 'sent' } | { state: 'error'; message: string };
+
+/** Validated form that emails the message straight to the inbox via /api/contact. */
 function ContactForm({ to }: { to: string }) {
   const [form, setForm] = useState<Form>(loadDraft);
   const [touched, setTouched] = useState<Partial<Record<keyof Form, boolean>>>({});
+  const [status, setStatus] = useState<Status>({ state: 'idle' });
+  const [honeypot, setHoneypot] = useState('');
   const errors = validate(form);
 
   // Autosave draft so nothing is lost on accidental navigation
@@ -49,21 +53,77 @@ function ContactForm({ to }: { to: string }) {
   const blur = (k: keyof Form) => () => setTouched((t) => ({ ...t, [k]: true }));
   const showErr = (k: keyof Form) => touched[k] && errors[k];
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (status.state === 'sending') return;
     setTouched({ name: true, email: true, message: true });
     const first = (['name', 'email', 'message'] as const).find((k) => errors[k]);
     if (first) {
       document.getElementById(`f-${first}`)?.focus();
       return;
     }
-    const subject = encodeURIComponent(`${form.topic} - from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\n${form.name}\n${form.email}`);
-    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    setStatus({ state: 'sending' });
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, website: honeypot }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Your message could not be sent right now.');
+      setStatus({ state: 'sent' });
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+    } catch (err) {
+      const message =
+        err instanceof TypeError ? 'Network error - please check your connection.' : (err as Error).message;
+      setStatus({ state: 'error', message });
+    }
   };
 
+  if (status.state === 'sent') {
+    return (
+      <div className="form-success" role="status">
+        <div className="check-circle">
+          <Check />
+        </div>
+        <h2 style={{ fontSize: '1.6rem' }}>Message sent!</h2>
+        <p className="muted" style={{ margin: '10px 0 24px' }}>
+          Thanks {form.name.trim().split(' ')[0]}, it's in my inbox. I'll get back to you at {form.email}.
+        </p>
+        <button
+          className="btn btn-ghost"
+          onClick={() => {
+            setForm(empty);
+            setTouched({});
+            setStatus({ state: 'idle' });
+          }}
+        >
+          Send another
+        </button>
+      </div>
+    );
+  }
+
+  const sending = status.state === 'sending';
+
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" onSubmit={submit} noValidate aria-busy={sending}>
+      {/* Honeypot: hidden from people and screen readers; bots tend to fill it in */}
+      <div className="hp-field" aria-hidden="true">
+        <label htmlFor="f-website">Website</label>
+        <input
+          id="f-website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
       <div className="form-row">
         <div className={`field ${showErr('name') ? 'invalid' : ''}`}>
           <input
@@ -123,11 +183,26 @@ function ContactForm({ to }: { to: string }) {
         {showErr('message') && <p className="field-error" id="e-message">{errors.message}</p>}
       </div>
 
-      <button className="btn btn-primary" type="submit">
-        Send message <Mail />
+      {status.state === 'error' && (
+        <div className="form-alert" role="alert">
+          <strong>{status.message}</strong> Please try again, or email me directly at{' '}
+          <a href={`mailto:${to}`}>{to}</a>.
+        </div>
+      )}
+
+      <button className="btn btn-primary" type="submit" disabled={sending}>
+        {sending ? (
+          <>
+            <span className="spinner" aria-hidden="true" /> Sending...
+          </>
+        ) : (
+          <>
+            Send message <Mail />
+          </>
+        )}
       </button>
       <p className="muted" style={{ fontSize: '0.82rem', textAlign: 'center' }}>
-        Opens your email app with the message ready to send. Your draft is saved on this device.
+        Your message goes straight to my inbox. Your draft is saved on this device until it's sent.
       </p>
     </form>
   );
@@ -181,7 +256,7 @@ export default function Contact() {
               {profile.socials.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="card card-spotlight contact-item">
                   <div className="value-icon">
-                    <Code />
+                    {s.label === 'LinkedIn' ? <Briefcase /> : <Code />}
                   </div>
                   <div>
                     <small>{s.label}</small>

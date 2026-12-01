@@ -54,6 +54,12 @@ Theme colours are CSS variables at the top of `src/styles/global.css` (dark and 
 - **Responsive** down to 320px with a full-screen mobile menu
 - Generated project preview art, so no image assets are needed
 
-## Hooking up the contact form
+## Contact form email
 
-`src/pages/Contact.tsx` simulates sending. Replace the `setTimeout` in `submit` with a call to Formspree, Resend or your own API.
+Messages are emailed straight to the inbox by the Vercel Function in `api/contact.ts`, using [Resend](https://resend.com).
+
+1. Sign up at resend.com with the email address that should receive messages, then create an API key.
+2. In Vercel, open **Project → Settings → Environment Variables**, add `RESEND_API_KEY`, then redeploy.
+3. For local testing, copy `.env.example` to `.env.local` and fill in the key; `npm run dev` serves `/api/contact` too.
+
+Optional variables: `CONTACT_TO_EMAIL` (recipient) and `CONTACT_FROM_EMAIL` (needs a domain verified in Resend; the default shared sender only delivers to your own Resend account email). Replying to a message replies to the visitor.
