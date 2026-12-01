@@ -88,9 +88,15 @@ export default function About() {
               backend and everything in between to ship complete, production-ready products.
             </p>
             <p>
-              My recent work includes <Link to="/projects/talentforge">TalentForge</Link>, a career-development
-              platform; <Link to="/projects/nxtstim">NXTSTIM</Link>, the website for an AI-powered pain-relief device;
-              and <Link to="/projects/btcms">BTCMS</Link>, an internal project-management platform.
+              At ByteCorp Technologies I work across client and internal products, including{' '}
+              <Link to="/projects/talentforge">TalentForge</Link>, a career-development platform;{' '}
+              <Link to="/projects/nxtstim">NXTSTIM</Link>, a healthcare website;{' '}
+              <Link to="/projects/sagility-bill-retrieval">an AI bill-retrieval platform</Link>; and{' '}
+              <Link to="/projects/btcms">BTCMS</Link>, our internal management system. Outside work I've built
+              my own AI-powered content and video generation platforms.
+            </p>
+            <p>
+              I hold a <strong>Bachelor of Software Engineering</strong> from NUST, Islamabad.
             </p>
             <div className="hero-cta">
               <Link to="/projects" className="btn btn-primary">

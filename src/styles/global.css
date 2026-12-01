@@ -1475,6 +1475,36 @@ kbd {
   }
 }
 
+.tl-project {
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--border);
+}
+.tl-project:last-of-type {
+  margin-bottom: 14px;
+}
+.tl-project h4 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.tl-project h4 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+.tl-project h4 a:hover {
+  color: var(--accent);
+}
+.tl-project h4 svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+}
+.tl-item .tl-project ul {
+  margin-bottom: 8px;
+}
+
 /* Testimonials */
 .testimonials {
   position: relative;

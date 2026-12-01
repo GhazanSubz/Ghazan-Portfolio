@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from '../components/Icons';
 import Reveal from '../components/Reveal';
 import { education, experience, testimonials } from '../data/content';
 import { prefersReducedMotion } from '../hooks/useInView';
@@ -58,7 +60,7 @@ export default function Experience() {
               Where I've <span className="grad-text">made an impact.</span>
             </h1>
             <p className="lead" style={{ marginTop: 18 }}>
-              Two years of full stack engineering - here's where I've been and what I've worked on.
+              From IT support to full stack engineering - here's where I've been and what I've built along the way.
             </p>
           </Reveal>
         </div>
@@ -75,11 +77,31 @@ export default function Experience() {
                     <span className="tl-period">{job.period}</span>
                   </div>
                   <p className="tl-company">{[job.company, job.location].filter(Boolean).join(' · ')}</p>
-                  <ul>
-                    {job.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
+                  {job.points && job.points.length > 0 && (
+                    <ul>
+                      {job.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {job.highlights?.map((h) => (
+                    <div className="tl-project" key={h.project}>
+                      <h4>
+                        {h.slug ? (
+                          <Link to={`/projects/${h.slug}`}>
+                            {h.project} <ArrowUpRight />
+                          </Link>
+                        ) : (
+                          h.project
+                        )}
+                      </h4>
+                      <ul>
+                        {h.points.map((pt) => (
+                          <li key={pt}>{pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                   <div className="chips">
                     {job.stack.map((s) => (
                       <span key={s} className="chip">
@@ -100,7 +122,7 @@ export default function Experience() {
           <Reveal className="section-head">
             <div>
               <span className="eyebrow">Learning</span>
-              <h2 className="h2">Education & certifications</h2>
+              <h2 className="h2">Education</h2>
             </div>
           </Reveal>
           <div className="edu-grid">

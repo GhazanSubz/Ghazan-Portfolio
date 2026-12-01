@@ -16,12 +16,19 @@ export default function ProjectDetail() {
   const prev = projects[(idx - 1 + projects.length) % projects.length];
   const next = projects[(idx + 1) % projects.length];
 
-  const caseBlocks = [
-    { title: 'The challenge', text: project.challenge },
-    { title: 'Key decision', text: project.decision },
-    { title: 'Trade-off', text: project.tradeoff },
-    { title: 'Outcome', text: project.outcome },
-  ].filter((b): b is { title: string; text: string } => Boolean(b.text));
+  // Only sections that have content are rendered; numbering follows what's shown.
+  type Section = { title: string; text?: string; list?: string[] };
+  const sections = (
+    [
+      { title: 'Overview', text: project.description },
+      { title: 'What I built', list: project.contributions },
+      { title: 'Key features', list: project.features },
+      { title: 'The challenge', text: project.challenge },
+      { title: 'Key decision', text: project.decision },
+      { title: 'Trade-off', text: project.tradeoff },
+      { title: 'Outcome', text: project.outcome },
+    ] as Section[]
+  ).filter((s) => s.text || s.list?.length);
 
   return (
     <section className="page-hero">
@@ -59,34 +66,23 @@ export default function ProjectDetail() {
               </div>
             )}
 
-            <Reveal className="case-block" as="section">
-              <h3>
-                <span>01</span>Overview
-              </h3>
-              <p>{project.description}</p>
-            </Reveal>
-
-            <Reveal className="case-block" as="section">
-              <h3>
-                <span>02</span>Key features
-              </h3>
-              <ul className="feature-list">
-                {project.features.map((f) => (
-                  <li key={f}>
-                    <Check />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
-            {caseBlocks.map((b, i) => (
-              <Reveal key={b.title} className="case-block" as="section">
+            {sections.map((s, i) => (
+              <Reveal key={s.title} className="case-block" as="section">
                 <h3>
-                  <span>{String(i + 3).padStart(2, '0')}</span>
-                  {b.title}
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  {s.title}
                 </h3>
-                <p>{b.text}</p>
+                {s.text && <p>{s.text}</p>}
+                {s.list && (
+                  <ul className="feature-list">
+                    {s.list.map((f) => (
+                      <li key={f}>
+                        <Check />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Reveal>
             ))}
           </div>
