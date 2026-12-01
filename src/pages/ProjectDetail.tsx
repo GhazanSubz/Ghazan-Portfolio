@@ -50,7 +50,12 @@ export default function ProjectDetail() {
         </Reveal>
 
         <Reveal className="detail-preview" delay={100}>
-          <Preview hue={project.hue} />
+          <Preview
+            hue={project.hue}
+            cover={project.cover}
+            coverPosition={project.coverPosition}
+            title={project.title}
+          />
         </Reveal>
 
         <div className="detail-grid">

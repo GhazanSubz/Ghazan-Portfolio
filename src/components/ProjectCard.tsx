@@ -3,8 +3,23 @@ import { Link } from 'react-router-dom';
 import type { Project } from '../data/projects';
 import { prefersReducedMotion } from '../hooks/useInView';
 
-/** Generated, theme-aware "screenshot" art so the site needs no image assets. */
-export function Preview({ hue }: { hue: number }) {
+/** Real screenshot when a cover is set; otherwise generated, theme-aware "screenshot" art. */
+type PreviewProps = { hue: number; cover?: string; coverPosition?: string; title?: string };
+
+export function Preview({ hue, cover, coverPosition, title }: PreviewProps) {
+  if (cover) {
+    return (
+      <div className="preview preview-cover">
+        <img
+          src={cover}
+          alt={title ? `Screenshot of ${title}` : ''}
+          loading="lazy"
+          decoding="async"
+          style={coverPosition ? { objectPosition: coverPosition } : undefined}
+        />
+      </div>
+    );
+  }
   return (
     <div className="preview" style={{ '--h': hue } as CSSProperties} aria-hidden="true">
       <div className="preview-window">
@@ -55,7 +70,7 @@ export default function ProjectCard({ project }: { project: Project }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
-      <Preview hue={project.hue} />
+      <Preview hue={project.hue} cover={project.cover} coverPosition={project.coverPosition} title={project.title} />
       <div className="body">
         <div className="meta">
           <span>{project.category}</span>

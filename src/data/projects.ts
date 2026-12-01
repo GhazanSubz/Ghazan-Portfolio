@@ -7,7 +7,11 @@ export type Project = {
   year?: number;
   role?: string;
   stack: string[];
-  hue: number; // drives the generated preview art
+  hue: number; // drives the generated preview art (used when there is no cover)
+  // Screenshot in /public, e.g. '/projects/talentforge.jpg'
+  cover?: string;
+  // Which part of the cover stays visible when cropped (CSS object-position), default '25% 50%'
+  coverPosition?: string;
   featured?: boolean;
   links: { live?: string; code?: string };
   note?: string;
@@ -33,6 +37,7 @@ export const projects: Project[] = [
     role: 'Associate Software Engineer · ByteCorp',
     stack: ['React', 'TypeScript', 'Vite'],
     hue: 210,
+    cover: '/projects/talentforge.jpg',
     featured: true,
     links: { live: 'https://talentforge.com.sa/' },
     contributions: [
@@ -58,6 +63,8 @@ export const projects: Project[] = [
     role: 'Associate Software Engineer · ByteCorp',
     stack: ['Next.js', 'React', 'Payload CMS'],
     hue: 196,
+    cover: '/projects/nxtstim.webp',
+    coverPosition: '0% 50%',
     featured: true,
     links: { live: 'https://nxtstim.com/' },
     contributions: [
@@ -73,13 +80,15 @@ export const projects: Project[] = [
   {
     slug: 'btcms',
     title: 'BTCMS',
-    summary: 'ByteCorp Management System: internal platform for planning, tracking and delivering work.',
+    summary: 'Project management and client delivery platform for teams and AI agents.',
     description:
-      'BTCMS is an internal platform for running software projects end to end. Teams organise work into workspaces and projects, then plan, test, document and report on it in one place.',
+      'BTCMS (ByteCorp Management System) brings client emails, requirements, tickets and QA into one unified workspace, so teams and agents can plan, build and ship in step. Work is organised into workspaces and projects with tickets, backlogs, boards, sprints, milestones, testing and reports.',
     category: 'Internal Tool',
     role: 'Associate Software Engineer · ByteCorp',
     stack: ['React', 'Vite'],
     hue: 224,
+    cover: '/projects/btcms.jpg',
+    coverPosition: '50% 0%',
     featured: true,
     links: { live: 'https://btcms.bytecorp.io/' },
     note: 'Internal tool - sign-in required.',
