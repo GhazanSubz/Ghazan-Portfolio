@@ -5,6 +5,7 @@ export const profile = {
   firstName: 'Ghazan',
   shortName: 'Ghazan Subzwari', // used in the navbar on small screens
   initials: 'GS',
+  photo: '/profile.jpg', // file in /public; set to '' to fall back to initials
   role: 'Associate Software Engineer',
   location: 'Karachi, Pakistan',
   // Leave empty to hide email everywhere. When set, the contact form opens the visitor's mail app.

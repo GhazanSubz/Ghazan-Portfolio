@@ -53,8 +53,12 @@ export default function About() {
       <section className="section-sm">
         <div className="container about-grid">
           <Reveal className="avatar-card">
-            <div className="avatar">
-              <span>{profile.initials}</span>
+            <div className={`avatar ${profile.photo ? 'has-photo' : ''}`}>
+              {profile.photo ? (
+                <img src={profile.photo} alt={`Portrait of ${profile.name}`} width={1145} height={1374} />
+              ) : (
+                <span>{profile.initials}</span>
+              )}
             </div>
             <div className="avatar-meta">
               <div>

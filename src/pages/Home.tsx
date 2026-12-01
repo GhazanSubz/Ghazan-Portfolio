@@ -45,6 +45,16 @@ export default function Home() {
         <HeroCanvas />
         <div className="container hero-grid">
           <div>
+            {profile.photo && (
+              <div className="hero-avatar">
+                <img src={profile.photo} alt="" width={44} height={44} />
+                <span>
+                  <strong>{profile.name}</strong>
+                  {profile.role}
+                  <span className="hero-avatar-loc"> · {profile.location}</span>
+                </span>
+              </div>
+            )}
             {profile.available && (
               <span className="badge-live">
                 <span className="dot" /> Available for new opportunities
